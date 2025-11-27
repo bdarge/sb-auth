@@ -71,7 +71,7 @@ func (w *JwtWrapper) GenerateToken(user models.User, originalRefreshToken *strin
 
 	key, err := w.FileReader.ReadFile(w.PrivateKeyPath)
 	if err != nil {
-		slog.Error("Failed to read key", "error", err)
+		slog.Error("Failed to read key", "keyPath", w.PrivateKeyPath, "error", err)
 		return nil, err
 	}
 	ecdsaPrivateKey, err := privateKey(key)
@@ -114,10 +114,12 @@ func (w *JwtWrapper) GenerateToken(user models.User, originalRefreshToken *strin
 // ValidateToken validates a token
 func (w *JwtWrapper) ValidateToken(signedToken string) (claims *SbClaims, err error) {
 	slog.Info("Validate token")
+	f := fmt.Sprintf("%s.pub", w.PrivateKeyPath)
 
-	key, err := w.FileReader.ReadFile(fmt.Sprintf("%s.pub", w.PrivateKeyPath))
+	key, err := w.FileReader.ReadFile(f)
+
 	if err != nil {
-		slog.Error("Failed to read public key", "error", err)
+		slog.Error("Failed to read public key", "keyPath", f, "error", err)
 		return nil, err
 	}
 
