@@ -35,7 +35,8 @@ func main() {
 	if environment == "" {
 		environment = "dev"
 	}
-	conf, err := config.LoadConfig(environment)
+	cred := os.Getenv("CRED_PATH")
+	conf, err := config.LoadConfig(environment, cred)
 
 	if err != nil {
 		log.Fatalln("Failed loading config", err)

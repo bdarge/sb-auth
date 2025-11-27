@@ -1,6 +1,9 @@
 package config
 
 import (
+	"path/filepath"
+	"strings"
+
 	"github.com/spf13/viper"
 	"golang.org/x/exp/slog"
 )
@@ -17,14 +20,27 @@ type Config struct {
 }
 
 // LoadConfig loads config from files
-func LoadConfig(target string) (config Config, err error) {
+func LoadConfig(target string, cred string) (config Config, err error) {
+	viper.SetConfigType("env")
 	viper.AddConfigPath("./envs")
 	viper.SetConfigName(target)
 	viper.SetConfigType("env")
-	viper.AutomaticEnv()
+
 	if err = viper.ReadInConfig(); err != nil {
 		return
 	}
+
+	if cred != "" {
+		slog.Info("Cred path was set, read config")
+		dir := filepath.Dir(cred)
+		viper.AddConfigPath(dir)
+		name := strings.TrimSuffix(filepath.Base(cred), filepath.Ext(cred))
+		viper.SetConfigName(name)
+		if err = viper.MergeInConfig(); err != nil {
+			return
+		}
+	}
+
 	err = viper.Unmarshal(&config)
 	return
 }
